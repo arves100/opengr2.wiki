@@ -60,18 +60,15 @@ In this situation, a special step of the file is performed, a step that would be
 The Marshalling job is to fix the Gr2 node information to contain reversed node information that would match the structure of the file.
 
 ### Marshalling operation
-		1. get the node types (this will be reversed type nodes)
-		2. byteswap the node type info to get it's width + nodetype (gr2 byteswap seems to ignore the last 16 bytes unk[4])
-		3. get the size of all nodes (array includes)
-		4. multiply element size with the array size
+1. get the node types (this will be reversed type nodes)
+2. byteswap the node type info to get it's width + nodetype (gr2 byteswap seems to ignore the last 16 bytes unk[4])
+3. get the size of all nodes (array includes)
+4. multiply element size with the array size
 
-		case 1. the type if inline
-			restart from step1 using the childOffset (swapped) as the start point
-		case 2. the type is not inline and the element swap size == 4
-			use Swap1 to all typearray size (array size * element size)
-		case 3. the type is not inline and the element swap size != 4
-			use Swap2 to all typearray size (array size * element size)
-		Marshalling only applies to node info! It does not apply to node data (the data is stored in LE format)
+Based from the type of the node, one of this case should apply:
+1. if the type is inline, restart from step1 using the childOffset (swapped) as the start point
+2. if the type is not inline and the element swap size is 4, use Swap1 to all typearray size (array size * element size)
+3. if the type is not inline and the element swap size is not 4, use Swap2 to all typearray size (array size * element size)
 
 ## Type pointers (the reason behind the fixup operation)
 You could have noticed by looking at [this](https://github.com/arves100/opengr2/blob/master/libopengrn/elements.h) file, which contains all the GRN node informations and types, that the [TElementInfo] that a single GRN node contains a type, a name and some childrens.
